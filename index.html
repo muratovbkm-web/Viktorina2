@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Викторина: Рахимжан Кошкарбаев</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Roboto:wght@400;500&display=swap');
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f3f4f6;
+        }
+        
+        h1, h2, h3 {
+            font-family: 'Merriweather', serif;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-stone-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-2xl w-full bg-white rounded-xl shadow-2xl overflow-hidden border-t-4 border-red-700">
+        <!-- Header -->
+        <div class="bg-stone-800 p-6 text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-white mb-2">Путь Героя</h1>
+            <p class="text-stone-300 italic">Викторина о жизни Рахимжана Кошкарбаева</p>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="p-6 md:p-8">
+            <!-- Question Section -->
+            <div id="question-section" class="fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <span class="bg-red-100 text-red-800 text-xs font-semibold px-2.5 py-0.5 rounded uppercase tracking-wide">Вопрос <span id="q-number">1</span> из <span id="total-questions">5</span></span>
+                    <span class="text-stone-500 text-sm font-medium">Счет: <span id="score">0</span></span>
+                </div>
+                
+                <h2 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 mb-6 leading-relaxed">
+                    <!-- Вопрос будет здесь -->
+                </h2>
+
+                <div id="options-container" class="grid gap-3">
+                    <!-- Кнопки ответов будут здесь -->
+                </div>
+
+                <div id="feedback" class="hidden mt-6 p-4 rounded-lg border">
+                    <!-- Сообщение о правильности ответа -->
+                </div>
+
+                <button id="next-btn" class="hidden mt-6 w-full bg-stone-800 hover:bg-stone-900 text-white font-bold py-3 px-4 rounded transition duration-200">
+                    Следующий вопрос
+                </button>
+            </div>
+
+            <!-- Result Section (Hidden initially) -->
+            <div id="result-section" class="hidden text-center fade-in py-8">
+                <div class="mb-6 inline-block p-4 rounded-full bg-red-50 text-red-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Викторина завершена!</h2>
+                <p class="text-xl text-gray-600 mb-8">Ваш результат: <span id="final-score" class="font-bold text-red-700"></span> из <span id="final-total">5</span></p>
+                
+                <p id="result-message" class="text-gray-600 mb-8 px-4 italic"></p>
+
+                <button onclick="location.reload()" class="bg-red-700 hover:bg-red-800 text-white font-bold py-3 px-8 rounded shadow-lg transition duration-200">
+                    Пройти заново
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Куда попал Рахимжан Кошкарбаев в 1937 году, когда ему было 13 лет?",
+                options: [
+                    "В Суворовское училище",
+                    "В детский дом",
+                    "На завод в Балхаше",
+                    "На фронт сыном полка"
+                ],
+                correct: 1, // Index of correct answer
+                explanation: "После того как в 1937 году отца репрессировали, а мать умерла ранее, 13-летний Рахимжан оказался в детском доме."
+            },
+            {
+                question: "Какое военное училище Рахимжан окончил с отличием в октябре 1944 года?",
+                options: [
+                    "Рязанское артиллерийское училище",
+                    "Алматинское пехотное училище",
+                    "Тамбовское общевойсковое училище (во Фрунзе)",
+                    "Омское танковое училище"
+                ],
+                correct: 2,
+                explanation: "Он обучался в Тамбовском общевойсковом пехотном училище, которое было эвакуировано в город Фрунзе (ныне Бишкек)."
+            },
+            {
+                question: "С кем вместе Рахимжан Кошкарбаев водрузил штурмовой флаг на Рейхстаг 30 апреля 1945 года?",
+                options: [
+                    "С Мелитоном Кантарией",
+                    "С Григорием Булатовым",
+                    "С Михаилом Егоровым",
+                    "С Бауыржаном Момышулы"
+                ],
+                correct: 1,
+                explanation: "Рахимжан Кошкарбаев и красноармеец Григорий Булатов первыми добрались до стены Рейхстага и закрепили флаг."
+            },
+            {
+                question: "Кем работал Рахимжан Кошкарбаев в послевоенные годы в Алма-Ате?",
+                options: [
+                    "Директором школы",
+                    "Директором гостиницы «Алма-Ата»",
+                    "Министром культуры",
+                    "Военным комиссаром"
+                ],
+                correct: 1,
+                explanation: "В мирное время Рахимжан Кошкарбаев работал директором известной гостиницы «Алма-Ата» и занимался общественной деятельностью."
+            },
+            {
+                question: "Какое высокое звание было присвоено Рахимжану Кошкарбаеву в 1999 году (посмертно)?",
+                options: [
+                    "Герой Советского Союза",
+                    "Герой Социалистического Труда",
+                    "Народный Герой (Халық Қаһарманы)",
+                    "Орден «Отан»"
+                ],
+                correct: 2,
+                explanation: "Историческая справедливость восторжествовала уже в независимом Казахстане, когда ему присвоили звание «Халық Қаһарманы»."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const qNumber = document.getElementById('q-number');
+        const totalQuestionsSpan = document.getElementById('total-questions');
+        const scoreDisplay = document.getElementById('score');
+        const questionSection = document.getElementById('question-section');
+        const resultSection = document.getElementById('result-section');
+        const finalScore = document.getElementById('final-score');
+        const finalTotalSpan = document.getElementById('final-total');
+        const resultMessage = document.getElementById('result-message');
+
+        function loadQuestion() {
+            answered = false;
+            const currentQ = questions[currentQuestionIndex];
+            
+            questionText.textContent = currentQ.question;
+            qNumber.textContent = currentQuestionIndex + 1;
+            totalQuestionsSpan.textContent = questions.length; // Dynamic total
+            
+            optionsContainer.innerHTML = '';
+            feedback.classList.add('hidden');
+            feedback.className = 'hidden mt-6 p-4 rounded-lg border'; // Reset classes
+            nextBtn.classList.add('hidden');
+
+            currentQ.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded border border-gray-300 hover:bg-gray-50 hover:border-gray-400 transition duration-200 font-medium text-gray-700 bg-white shadow-sm';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, selectedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const currentQ = questions[currentQuestionIndex];
+            const buttons = optionsContainer.getElementsByTagName('button');
+
+            // Highlight correct and incorrect
+            if (selectedIndex === currentQ.correct) {
+                score++;
+                scoreDisplay.textContent = score;
+                selectedBtn.classList.remove('bg-white', 'hover:bg-gray-50');
+                selectedBtn.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                
+                feedback.innerHTML = `<p class="font-bold text-green-800">Верно!</p><p class="text-green-700 mt-1">${currentQ.explanation}</p>`;
+                feedback.classList.add('bg-green-50', 'border-green-200');
+            } else {
+                selectedBtn.classList.remove('bg-white', 'hover:bg-gray-50');
+                selectedBtn.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                
+                // Highlight the correct one
+                buttons[currentQ.correct].classList.remove('bg-white');
+                buttons[currentQ.correct].classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+
+                feedback.innerHTML = `<p class="font-bold text-red-800">Неверно.</p><p class="text-red-700 mt-1">${currentQ.explanation}</p>`;
+                feedback.classList.add('bg-red-50', 'border-red-200');
+            }
+
+            feedback.classList.remove('hidden');
+            
+            // Disable all buttons
+            for (let btn of buttons) {
+                btn.disabled = true;
+                if (!btn.classList.contains('bg-green-100') && !btn.classList.contains('bg-red-100')) {
+                    btn.classList.add('opacity-60');
+                }
+            }
+
+            // Show Next Button or Finish
+            if (currentQuestionIndex < questions.length - 1) {
+                nextBtn.textContent = "Следующий вопрос";
+            } else {
+                nextBtn.textContent = "Завершить викторину";
+            }
+            nextBtn.classList.remove('hidden');
+        }
+
+        nextBtn.onclick = () => {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            questionSection.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+            finalScore.textContent = score;
+            finalTotalSpan.textContent = questions.length;
+
+            if (score === questions.length) {
+                resultMessage.textContent = "Превосходно! Вы отлично знаете историю подвига.";
+            } else if (score >= Math.ceil(questions.length / 2)) {
+                resultMessage.textContent = "Хороший результат. История помнит своих героев.";
+            } else {
+                resultMessage.textContent = "Стоит перечитать историю Рахимжана Кошкарбаева еще раз.";
+            }
+        }
+
+        // Initialize
+        loadQuestion();
+    </script>
+</body>
+</html>
